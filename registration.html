@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Lost & Found — Register</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+
+<style>
+body {
+  background: #0b1120;
+  font-family: 'DM Sans', sans-serif;
+  color: #e8eaf0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.card {
+  background: #19253d;
+  padding: 30px;
+  border-radius: 15px;
+  width: 400px;
+}
+
+h2 { text-align: center; }
+
+.field { margin-bottom: 12px; }
+
+input {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  background: gold;
+  border: none;
+  cursor: pointer;
+}
+
+.role-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.role-pill {
+  flex: 1;
+  padding: 10px;
+  background: #121c32;
+  text-align: center;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.role-pill.selected {
+  background: gold;
+  color: black;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h2>Create Account</h2>
+
+<div class="role-row">
+  <div class="role-pill" id="pill-admin" onclick="selectRole('admin')">Admin</div>
+  <div class="role-pill" id="pill-mediator" onclick="selectRole('mediator')">Mediator</div>
+  <div class="role-pill" id="pill-student" onclick="selectRole('student')">Student</div>
+</div>
+
+<form id="registerForm">
+
+<div class="field">
+<input type="text" id="firstName" placeholder="First Name">
+</div>
+
+<div class="field">
+<input type="text" id="lastName" placeholder="Last Name">
+</div>
+
+<div class="field">
+<input type="email" id="email" placeholder="Email">
+</div>
+
+<div class="field" id="studentField" style="display:none;">
+<input type="text" id="studentId" placeholder="Student ID">
+</div>
+
+<div class="field" id="adminField" style="display:none;">
+<input type="password" id="adminCode" placeholder="Admin Code">
+</div>
+
+<div class="field" id="mediatorField" style="display:none;">
+<input type="password" id="mediatorCode" placeholder="Mediator Code">
+</div>
+
+<div class="field">
+<input type="password" id="password" placeholder="Password">
+</div>
+
+<div class="field">
+<input type="password" id="confirm" placeholder="Confirm Password">
+</div>
+
+<button type="submit">Register</button>
+<div id="registerMessage" style="text-align:center; margin-top:12px; color: #f0f0f0;"></div>
+<p style="text-align:center; margin-top:10px;"> Already have an account?
+<a href="index.html">Login here</a>
+</p>
+
+</form>
+</div>
+
+<script>
+const API = "http://localhost:5000/api";
+let role = null;
+
+// Check role availability on page load
+async function checkRoleAvailability() {
+  try {
+    const response = await fetch(API + "/check-roles");
+    const data = await response.json();
+
+    if (data.adminAvailable === false) {
+      document.getElementById('pill-admin').style.opacity = '0.5';
+      document.getElementById('pill-admin').style.pointerEvents = 'none';
+      document.getElementById('pill-admin').textContent = 'Admin (Taken)';
+    }
+
+    if (data.mediatorAvailable === false) {
+      document.getElementById('pill-mediator').style.opacity = '0.5';
+      document.getElementById('pill-mediator').style.pointerEvents = 'none';
+      document.getElementById('pill-mediator').textContent = 'Mediator (Taken)';
+    }
+  } catch (error) {
+    console.error('Failed to check role availability:', error);
+  }
+}
+
+// Load role availability when page loads
+window.addEventListener('load', checkRoleAvailability);
+
+function selectRole(r) {
+  role = r;
+
+  ['admin','mediator','student'].forEach(x=>{
+    document.getElementById('pill-'+x).classList.remove('selected');
+  });
+
+  document.getElementById('pill-'+r).classList.add('selected');
+
+  document.getElementById('studentField').style.display = r==='student' ? 'block':'none';
+  document.getElementById('adminField').style.display = r==='admin' ? 'block':'none';
+  document.getElementById('mediatorField').style.display = r==='mediator' ? 'block':'none';
+}
+
+document.getElementById('registerForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+
+  let firstName = document.getElementById('firstName').value.trim();
+  let lastName  = document.getElementById('lastName').value.trim();
+  let email     = document.getElementById('email').value.trim();
+  let password  = document.getElementById('password').value;
+  let confirm   = document.getElementById('confirm').value;
+
+  let studentId = document.getElementById('studentId').value.trim();
+  let adminCode = document.getElementById('adminCode').value.trim();
+  let mediatorCode = document.getElementById('mediatorCode').value.trim();
+
+  if(!role){
+    alert("Select role");
+    return;
+  }
+
+  if(!firstName || !lastName || !email || !password){
+    alert("Fill all fields");
+    return;
+  }
+
+  const allowedDomain = '@gla.ac.in';
+  if (!email.toLowerCase().endsWith(allowedDomain)) {
+    alert(`Please use a ${allowedDomain} email address.`);
+    return;
+  }
+
+  if(password.length < 8){
+    alert("Password must be 8 characters");
+    return;
+  }
+
+  if(password !== confirm){
+    alert("Passwords do not match");
+    return;
+  }
+
+  if(role==="student" && !studentId){
+    alert("Enter Student ID");
+    return;
+  }
+
+  if(role==="admin" && !adminCode){
+    alert("Enter Admin Code");
+    return;
+  }
+
+  if(role==="mediator" && !mediatorCode){
+    alert("Enter Mediator Code");
+    return;
+  }
+
+  try {
+    const res = await fetch(API + "/register", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+        firstName, lastName, email, password,
+        role, studentId, adminCode, mediatorCode
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.error || 'Registration failed');
+    }
+
+    const messageEl = document.getElementById('registerMessage');
+    messageEl.style.color = '#8ef';
+    messageEl.textContent = 'Registration successful! Redirecting to login...';
+
+    document.getElementById("registerForm").reset();
+    role = null;
+    ['admin','mediator','student'].forEach(x=>{
+      document.getElementById('pill-'+x).classList.remove('selected');
+    });
+
+    setTimeout(() => {
+      window.location.href = "index.html";
+    }, 1400);
+  } catch(err){
+    alert(err.message);
+  }
+});
+</script>
+
+</body>
+</html>

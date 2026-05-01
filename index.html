@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Lost & Found System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- ═══════════════ LOGIN SCREEN ═══════════════ -->
+    <div id="loginScreen" class="login-screen">
+        <div class="about-btn" onclick="openAboutModal()" title="About">ℹ️</div>
+        <div class="login-brand">
+            <div class="brand-icon">🔍</div>
+            <h3>FROM LOST TO FOUND</h3>
+            <p class="subtitle">A Digital Campus Recovery System</p>
+        </div>
+        
+        <p class="role-prompt">Select your role to continue</p>
+
+        <div class="role-selector">
+            <div class="role-card" onclick="selectRole('admin', event)">
+                <div class="role-icon">👨‍💼</div>
+                <div class="role-title">Admin</div>
+                <div class="role-desc">Manage all reports</div>
+            </div>
+            <div class="role-card" onclick="selectRole('mediator', event)">
+                <div class="role-icon">🧑‍⚖️</div>
+                <div class="role-title">Mediator</div>
+                <div class="role-desc">Filter irrelevant reports</div>
+            </div>
+            <div class="role-card" onclick="selectRole('student', event)">
+                <div class="role-icon">👨‍🎓</div>
+                <div class="role-title">Student</div>
+                <div class="role-desc">Report & track items</div>
+            </div>
+        </div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="loginEmail">Email Address</label>
+                <input type="email" id="loginEmail" required placeholder="your.email@university.edu">
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" required placeholder="Enter your password">
+            </div>
+            <button type="submit" class="btn btn-primary login-btn">Sign In →</button>
+            
+            <!-- <p style="text-align:center; margin-top:10px;">Don't have an account?
+            <a href="registration.html"><button onclick="goToRegister()">Register</button></a>
+            </p> -->
+            <p style="text-align:center; margin-top:10px;">Don't have an account?
+            <button type="button" onclick="goToRegister()">Register here</button>
+            <script>function goToRegister() {
+                window.location.href = "registration.html";
+            }
+            </script>
+            </p>
+        </form>
+    </div>
+    
+    
+
+    <!-- ═══════════════ ADMIN DASHBOARD ═══════════════ -->
+    <div id="adminDashboard" class="container hidden">
+        <div id="notification" class="notification"></div>
+
+        <header>
+            <div class="header-left">
+                <h1>🎓 Lost & Found <span class="header-sub">Admin Panel</span></h1>
+            </div>
+            <div class="user-info">
+                <span class="user-badge admin-badge">👨‍💼 Admin</span>
+                <button class="btn btn-small logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="adminTotalItems">0</div>
+                <div class="stat-label">Total Reports</div>
+            </div>
+            <div class="stat-card stat-warn">
+                <div class="stat-number" id="adminPending">0</div>
+                <div class="stat-label">Pending Review</div>
+            </div>
+            <div class="stat-card stat-success">
+                <div class="stat-number" id="adminReturned">0</div>
+                <div class="stat-label">Items Returned</div>
+            </div>
+            <div class="stat-card stat-info">
+                <div class="stat-number" id="adminActive">0</div>
+                <div class="stat-label">Active Cases</div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchAdminTab('all', event)">All Reports</button>
+            <button class="tab" onclick="switchAdminTab('pending', event)">Pending</button>
+            <button class="tab" onclick="switchAdminTab('active', event)">Active</button>
+            <button class="tab" onclick="switchAdminTab('returned', event)">Returned</button>
+        </div>
+
+        <div class="search-section">
+            <div class="search-bar">
+                <input type="text" id="adminSearch" placeholder="🔍 Search reports..." onkeyup="filterAdminItems()">
+                <select id="adminCategoryFilter" onchange="filterAdminItems()">
+                    <option value="">All Categories</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Accessories">Accessories</option>
+                    <option value="Books">Books & Stationery</option>
+                    <option value="Clothing">Clothing</option>
+                    <option value="IDs">IDs & Cards</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="items-grid" id="adminItemsGrid"></div>
+    </div>
+
+    <!-- ═══════════════ MEDIATOR DASHBOARD ═══════════════ -->
+    <div id="mediatorDashboard" class="container hidden">
+        <div id="mediatorNotification" class="notification"></div>
+
+        <header>
+            <div class="header-left">
+                <h1>🧑‍⚖️ Lost & Found <span class="header-sub">Mediator Panel</span></h1>
+            </div>
+            <div class="user-info">
+                <span class="user-badge mediator-badge">🧑‍⚖️ Mediator</span>
+                <button class="btn btn-small logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <!-- Mediator info banner -->
+        <div class="mediator-banner">
+            <div class="mediator-banner-icon">ℹ️</div>
+            <div>
+                <strong>Your Role:</strong> Review <em>pending</em> reports submitted by students. 
+                Reject any that are spam, duplicate, or irrelevant — approved ones move to Admin for final review.
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card stat-warn">
+                <div class="stat-number" id="mediatorPending">0</div>
+                <div class="stat-label">Awaiting Your Review</div>
+            </div>
+            <div class="stat-card stat-success">
+                <div class="stat-number" id="mediatorApproved">0</div>
+                <div class="stat-label">Forwarded to Admin</div>
+            </div>
+            <div class="stat-card stat-danger">
+                <div class="stat-number" id="mediatorRejected">0</div>
+                <div class="stat-label">Rejected by You</div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchMediatorTab('pending', event)">⏳ Needs Review</button>
+            <button class="tab" onclick="switchMediatorTab('approved', event)">✅ Forwarded</button>
+            <button class="tab" onclick="switchMediatorTab('rejected', event)">❌ Rejected</button>
+        </div>
+
+        <div class="search-section">
+            <div class="search-bar">
+                <input type="text" id="mediatorSearch" placeholder="🔍 Search reports..." onkeyup="filterMediatorItems()">
+                <select id="mediatorCategoryFilter" onchange="filterMediatorItems()">
+                    <option value="">All Categories</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Accessories">Accessories</option>
+                    <option value="Books">Books & Stationery</option>
+                    <option value="Clothing">Clothing</option>
+                    <option value="IDs">IDs & Cards</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="items-grid" id="mediatorItemsGrid"></div>
+    </div>
+
+    <!-- ═══════════════ USER DASHBOARD ═══════════════ -->
+    <div id="userDashboard" class="container hidden">
+        <div id="userNotification" class="notification"></div>
+
+        <header>
+            <div class="header-left">
+                <h1>🎓 Lost & Found <span class="header-sub">Student Portal</span></h1>
+            </div>
+            <div class="user-info">
+                <span class="user-badge student-badge" id="userEmail">👨‍🎓 Student</span>
+                <button class="btn btn-small logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="userMyReports">0</div>
+                <div class="stat-label">My Reports</div>
+            </div>
+            <div class="stat-card stat-info">
+                <div class="stat-number" id="userTotalActive">0</div>
+                <div class="stat-label">Total Active Items</div>
+            </div>
+            <div class="stat-card stat-success">
+                <div class="stat-number" id="userRecentReturns">0</div>
+                <div class="stat-label">Returned This Week</div>
+            </div>
+        </div>
+
+        <div class="action-bar">
+            <button class="btn btn-primary" onclick="toggleReportForm('lost')">📢 Report Lost Item</button>
+            <button class="btn btn-secondary" onclick="toggleReportForm('found')">✅ Report Found Item</button>
+        </div>
+
+        <div id="reportFormContainer" class="report-form-section hidden">
+            <h2 id="formTitle">Report Lost Item</h2>
+            <form id="reportForm">
+                <div class="form-group">
+                    <label for="itemName">Item Name *</label>
+                    <input type="text" id="itemName" required placeholder="e.g. iPhone 13, Blue Backpack">
+                </div>
+                <div class="form-group">
+                    <label for="category">Category *</label>
+                    <select id="category" required>
+                        <option value="">Select Category</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Accessories">Accessories</option>
+                        <option value="Books">Books & Stationery</option>
+                        <option value="Clothing">Clothing</option>
+                        <option value="IDs">IDs & Cards</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" placeholder="Colour, brand, distinguishing features..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="location">Location *</label>
+                    <input type="text" id="location" placeholder="Where was it lost/found?" required>
+                </div>
+                <div class="form-group">
+                    <label for="date">Date *</label>
+                    <input type="date" id="date" required>
+                </div>
+                <div class="form-group">
+                    <label for="contactPhone">Contact Phone (Optional)</label>
+                    <input type="text" id="contactPhone" placeholder="555-0123">
+                </div>
+                <div class="form-group">
+                    <label for="proofFile">Upload Proof (Optional - PDF/Image)</label>
+                    <input type="file" id="proofFile" accept=".pdf,image/*">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Submit Report</button>
+                    <button type="button" class="btn btn-secondary" onclick="hideReportForm()">Cancel</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchUserTab('all', event)">Browse All</button>
+            <button class="tab" onclick="switchUserTab('myReports', event)">My Reports</button>
+            <button class="tab" onclick="switchUserTab('lost', event)">Lost Items</button>
+            <button class="tab" onclick="switchUserTab('found', event)">Found Items</button>
+        </div>
+
+        <div class="search-section">
+            <div class="search-bar">
+                <input type="text" id="userSearch" placeholder="🔍 Search items..." onkeyup="filterUserItems()">
+                <select id="userCategoryFilter" onchange="filterUserItems()">
+                    <option value="">All Categories</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Accessories">Accessories</option>
+                    <option value="Books">Books & Stationery</option>
+                    <option value="Clothing">Clothing</option>
+                    <option value="IDs">IDs & Cards</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="items-grid" id="userItemsGrid"></div>
+    </div>
+
+    <!-- ═══════════════ REJECT REASON MODAL ═══════════════ -->
+    <div class="modal" id="rejectModal">
+        <div class="modal-content modal-small">
+            <h2>❌ Reject Report</h2>
+            <p class="reject-info">Provide a reason so the student understands why their report was rejected.</p>
+            <div class="form-group">
+                <label>Reason for Rejection *</label>
+                <div class="reason-chips">
+                    <button type="button" class="reason-chip" onclick="selectReason(this)">Spam / Fake report</button>
+                    <button type="button" class="reason-chip" onclick="selectReason(this)">Duplicate report</button>
+                    <button type="button" class="reason-chip" onclick="selectReason(this)">Insufficient details</button>
+                    <button type="button" class="reason-chip" onclick="selectReason(this)">Not a campus item</button>
+                    <button type="button" class="reason-chip" onclick="selectReason(this)">Inappropriate content</button>
+                </div>
+                <textarea id="rejectReason" placeholder="Or type a custom reason..." style="margin-top:12px;"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-danger" style="flex:1;" onclick="confirmReject()">Confirm Rejection</button>
+                <button class="btn close-btn" onclick="closeRejectModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ ABOUT MODAL ═══════════════ -->
+    <div id="aboutModal" class="modal">
+        <div class="modal-content modal-small">
+            <h2>About This Application</h2>
+            <p>This application has been developed as part of academic learning and practical implementation.</p>
+            
+            <h3>Developer: Dolesh Kumar</h3>
+            <p>Qualification: Master of Computer Applications (MCA) Student</p>
+            
+            <h3>About the Developer:</h3>
+            <p>Dolesh Kumar is a passionate MCA student with a strong interest in software development, problem-solving, and building user-friendly applications. This project reflects his dedication to learning modern technologies and applying them to real-world solutions.</p>
+            
+            <h3>Purpose of the Application:</h3>
+            <p>The aim of this application is to provide a simple, efficient, and user-friendly experience while demonstrating core development concepts and design practices.</p>
+            
+            <p><strong>Email:</strong> doleshkumar500@gmail.com</p>
+            <p><strong>Contact:</strong> 8445379832</p>
+            
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="closeAboutModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
